@@ -1,0 +1,11 @@
+export const ATS_WEIGHTS = {
+  SKILLS: 40,
+
+  EXPERIENCE: 25,
+
+  PROJECTS: 15,
+
+  EDUCATION: 10,
+
+  CERTIFICATIONS: 10,
+};
