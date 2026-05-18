@@ -1,39 +1,129 @@
 import mongoose from "mongoose";
 
-const resumeSchema = new mongoose.Schema(
-  {
-    candidateId: {
-      type: mongoose.Schema.Types.ObjectId,
+// ===================================================
+// RESUME SCHEMA
+// ===================================================
 
-      ref: "User",
+const resumeSchema =
+  new mongoose.Schema(
+
+    {
+      // =================================================
+      // CANDIDATE
+      // =================================================
+
+      candidateId: {
+
+        type:
+          mongoose.Schema.Types.ObjectId,
+
+        ref: "User",
+
+        required: true,
+      },
+
+      // =================================================
+      // RESUME FILE
+      // =================================================
+
+      resumeUrl: {
+
+        type: String,
+
+        required: true,
+      },
+
+      // =================================================
+      // PARSED AI DATA
+      // =================================================
+
+      parsedData: {
+
+        type: Object,
+
+        default: {},
+      },
+
+      // =================================================
+      // VECTOR EMBEDDING
+      // =================================================
+
+      embedding: {
+
+        type: [Number],
+
+        default: [],
+      },
+
+      // =================================================
+      // PIPELINE STATUS
+      // =================================================
+
+      status: {
+
+        type: String,
+
+        enum: [
+
+          "applied",
+
+          "shortlisted",
+
+          "interviewed",
+
+          "hired",
+
+          "rejected",
+        ],
+
+        default: "applied",
+      },
+
+      // =================================================
+      // ORGANIZATION
+      // =================================================
+
+      organizationId: {
+
+        type:
+          mongoose.Schema.Types.ObjectId,
+
+        ref: "Organization",
+      },
     },
 
-    resumeUrl: String,
-
-    parsedData: {
-      type: Object,
+    {
+      timestamps: true,
     },
+  );
 
-    embedding: {
-      type: [Number],
-    },
-
-    organizationId: {
-      type: mongoose.Schema.Types.ObjectId,
-
-      ref: "Organization",
-    },
-  },
-
-  {
-    timestamps: true,
-  },
-);
+// ===================================================
+// INDEXES
+// ===================================================
 
 resumeSchema.index({
-  embedding: "cosmosSearch",
+  candidateId: 1,
 });
 
-const Resume = mongoose.models.Resume || mongoose.model("Resume", resumeSchema);
+resumeSchema.index({
+  status: 1,
+});
+
+// ===================================================
+// MODEL
+// ===================================================
+
+const Resume =
+
+  mongoose.models.Resume ||
+
+  mongoose.model(
+    "Resume",
+    resumeSchema,
+  );
+
+// ===================================================
+// EXPORT
+// ===================================================
 
 export default Resume;

@@ -14,6 +14,7 @@ import interviewRoutes from "../modules/interviews/interview.routes.js";
 
 import recruiterRoutes from "../modules/recruiter/recruiter.routes.js";
 import notificationRoutes from "../modules/notifications/notification.routes.js";
+import analyticsRoutes from "../modules/analytics/analytics.routes.js";
 
 const router = express.Router();
 
@@ -31,5 +32,6 @@ router.use("/interviews", interviewRoutes);
 
 router.use("/recruiter", recruiterRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/analytics", analyticsRoutes);
 
 export default router;

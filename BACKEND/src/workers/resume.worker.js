@@ -1,61 +1,71 @@
-import mongoose from "mongoose";
-
 import { Worker } from "bullmq";
 
 import redisConnection from "../config/redis.js";
 
-import { parsePDF } from "../services/pdf.service.js";
-
-import { extractResumeData } from "../modules/resumes/resume.parser.js";
-
-import { createEmbedding } from "../services/vector.service.js";
-
 import Resume from "../modules/resumes/resume.model.js";
 
-// import { sendNotification } from "../modules/notifications/notification.service.js";
+import { parseResume } from "../modules/resumes/resume.parser.js";
 
-console.log("Mongoose State:", mongoose.connection.readyState);
+// ==========================================
+// DUMMY EMBEDDING
+// ==========================================
 
-const worker = new Worker(
+const generateEmbedding = async (text) => {
+  return Array.from({ length: 384 }, () => Math.random());
+};
+
+// ==========================================
+// WORKER
+// ==========================================
+
+const resumeWorker = new Worker(
   "resume-processing",
 
   async (job) => {
     try {
+      console.log("========= JOB STARTED =========");
+
       const { filePath, userId } = job.data;
 
-      console.log("Processing Resume...");
+      // =====================================
+      // PARSE RESUME
+      // =====================================
 
-      console.log("Mongo State Inside Job:", mongoose.connection.readyState);
+      const parsedData = await parseResume(filePath);
 
-      const resumeText = await parsePDF(filePath);
+      console.log("FINAL PARSED DATA:");
 
-      const parsedData = await extractResumeData(resumeText);
+      console.log(parsedData);
 
-      const embedding = await createEmbedding(resumeText);
+      // =====================================
+      // EMBEDDING
+      // =====================================
 
-      await Resume.create({
+      const embedding = await generateEmbedding(JSON.stringify(parsedData));
+
+      // =====================================
+      // SAVE DATABASE
+      // =====================================
+
+      const resume = await Resume.create({
         candidateId: userId,
 
-        resumeUrl: filePath,
+        resumeUrl: filePath.replace(/\\/g, "/"),
 
         parsedData,
 
         embedding,
       });
 
-      // sendNotification(
-      //   userId.toString(),
+      console.log("Resume Saved:", resume._id);
 
-      //   "resume-processed",
-
-      //   {
-      //     message: "Resume processed successfully",
-      //   },
-      // );
-
-      console.log("Resume processed successfully");
+      return resume;
     } catch (error) {
+      console.log("WORKER ERROR:");
+
       console.log(error);
+
+      throw error;
     }
   },
 
@@ -64,4 +74,6 @@ const worker = new Worker(
   },
 );
 
-export default worker;
+console.log("✅ Resume Worker Started");
+
+export default resumeWorker;
